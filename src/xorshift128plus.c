@@ -1,6 +1,6 @@
 #include "xorshift128plus.h"
 
-uint64_t xorshift128plus(xorshift128plus_key_t * key) {
+inline uint64_t xorshift128plus(xorshift128plus_key_t * key) {
     uint64_t s1 = key->part1;
     const uint64_t s0 = key->part2;
     key->part1 = s0;
