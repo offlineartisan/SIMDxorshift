@@ -1,0 +1,5 @@
+from RattleGenerated.Prelude use ℕ, bit_xor, ◌*◌, ◌%◌, ◌/◌, ◌^◌
+abbrev pub advance : ℕ → ℕ → ℕ
+advance a b =
+    let s = bit_xor a (a * 2 ^ 23 % 2 ^ 64) in
+    bit_xor (bit_xor (bit_xor s b) (s / 2 ^ 18)) (b / 2 ^ 5)

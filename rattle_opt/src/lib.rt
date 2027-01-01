@@ -1,0 +1,33 @@
+#![targets("x86_64-linux")]
+#![total]
+
+// A shuffle draw and a jump iteration use exactly the same state update.
+#[inline(always)]
+pub fn step(a: u64, b: u64) -> (u64, u64, u64)
+    ensures first { result.0 ≡ b }
+    ensures second { result.1 ≡ specs.advance a b }
+    ensures draw { result.2 ≡ (specs.advance a b + b) % 2 ^ 64 }
+{
+    let s = a ^ (a << 23);
+    let next = s ^ b ^ (s >> 18) ^ (b >> 5);
+    (b, next, next.wrapping_add(b))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn advance(a: u64, b: u64) -> u64
+    ensures { result ≡ specs.advance a b }
+{
+    step(a, b).1
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn draw(a: u64, b: u64) -> u64
+    ensures { result ≡ (specs.advance a b + b) % 2 ^ 64 }
+{
+    step(a, b).2
+}
+
+#[test]
+fn consistency() {
+    assert!(advance(1, 1).wrapping_add(1) == draw(1, 1));
+}
